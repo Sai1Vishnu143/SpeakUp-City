@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpeakUp City | Admin Login</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .admin-page-wrapper {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+      background: linear-gradient(135deg, #0D0F1A 0%, #1a0a2e 50%, #0D0F1A 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .admin-page-wrapper::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,87,51,0.08) 0%, transparent 70%);
+      top: -150px; right: -150px;
+      pointer-events: none;
+    }
+    .admin-page-wrapper::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,87,51,0.05) 0%, transparent 70%);
+      bottom: -100px; left: -100px;
+      pointer-events: none;
+    }
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,87,51,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,87,51,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+    .admin-card {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.5s ease both;
+    }
+    .admin-auth-logo {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, #FF5733, #cc3311);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 1rem;
+      box-shadow: 0 8px 28px rgba(255,87,51,0.45);
+      animation: pulse-red 3s ease-in-out infinite;
+    }
+    @keyframes pulse-red {
+      0%,100% { box-shadow: 0 8px 28px rgba(255,87,51,0.45); }
+      50%      { box-shadow: 0 8px 40px rgba(255,87,51,0.7); }
+    }
+    .admin-card .card {
+      background: rgba(18,20,35,0.95);
+      border: 1px solid rgba(255,87,51,0.2);
+      backdrop-filter: blur(20px);
+    }
+    .admin-card .auth-header {
+      border-bottom: 1px solid rgba(255,87,51,0.15);
+      background: transparent;
+    }
+    .admin-card .auth-title { color: #F0F0F0; }
+    .admin-card .auth-subtitle { color: rgba(255,255,255,0.45); }
+    .admin-card .card-body { background: transparent; }
+    .admin-card .form-label { color: rgba(255,255,255,0.7); }
+    .admin-card .form-control {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.12);
+      color: #F0F0F0;
+    }
+    .admin-card .form-control::placeholder { color: rgba(255,255,255,0.25); }
+    .admin-card .form-control:focus {
+      border-color: rgba(255,87,51,0.5);
+      box-shadow: 0 0 0 3px rgba(255,87,51,0.12);
+      background: rgba(255,255,255,0.08);
+    }
+    .btn-admin {
+      background: linear-gradient(135deg, #FF5733, #cc3311);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(255,87,51,0.4);
+      border: none;
+    }
+    .btn-admin:hover {
+      background: linear-gradient(135deg, #ff6644, #dd4422);
+      box-shadow: 0 6px 24px rgba(255,87,51,0.55);
+      transform: translateY(-1px);
+    }
+    .admin-card .card-footer {
+      background: rgba(255,255,255,0.03);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      text-align: center;
+    }
+    .secure-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,87,51,0.1);
+      border: 1px solid rgba(255,87,51,0.2);
+      color: rgba(255,180,160,0.9);
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.8rem;
+      text-decoration: none;
+      margin-top: 1.25rem;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: rgba(255,255,255,0.6); }
+    .alert-admin-error {
+      background: rgba(255,87,51,0.1);
+      color: #ffb3a0;
+      border: 1px solid rgba(255,87,51,0.25);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body style="background:#0D0F1A">
+
+  <!-- MINIMAL NAVBAR -->
+  <nav class="navbar" style="background:#0D0F1A; border-bottom:1px solid rgba(255,255,255,0.07)">
+    <a class="navbar-brand" href="login.html" style="color:#F0F0F0">
+      <div class="brand-icon" style="background:linear-gradient(135deg,#FF5733,#cc3311); box-shadow:0 4px 12px rgba(255,87,51,0.35)">🏙️</div>
+      SpeakUp<span style="color:#FF5733">City</span>
+    </a>
+    <div class="navbar-nav">
+      <a class="nav-link" href="login.html" style="color:rgba(255,255,255,0.45); font-size:0.85rem">← Back to User Login</a>
+    </div>
+  </nav>
+
+  <!-- PAGE -->
+  <div class="admin-page-wrapper">
+    <div class="grid-bg"></div>
+
+    <div class="admin-card">
+      <div class="card">
+        <div class="auth-header" style="text-align:center; padding:2rem 2rem 1.5rem">
+          <div class="admin-auth-logo">🛡️</div>
+          <h1 class="auth-title" style="font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:700; margin-bottom:4px">Admin Access</h1>
+          <p class="auth-subtitle">Restricted area — authorized personnel only</p>
+        </div>
+
+        <div class="card-body" style="padding:1.75rem">
+          <div id="errorMsg" class="alert-admin-error">
+            ⛔ Invalid admin credentials. Access denied.
+          </div>
+
+          <form id="adminLoginForm">
+            <div class="form-group">
+              <label class="form-label" for="adminEmail">Admin Email</label>
+              <input class="form-control" type="email" id="adminEmail"
+                placeholder="admin@speakupcity.com" required/>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="adminPassword">Admin Password</label>
+              <input class="form-control" type="password" id="adminPassword"
+                placeholder="Enter admin password" required/>
+            </div>
+
+            <button type="submit" class="btn btn-admin btn-full btn-lg" id="adminLoginBtn"
+              style="display:flex;align-items:center;justify-content:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:600;padding:13px 28px;border-radius:10px;cursor:pointer;transition:all 0.22s;">
+              🔐 Access Admin Panel
+            </button>
+          </form>
+        </div>
+
+        <div class="card-footer">
+          <span class="secure-badge">🔒 Encrypted &amp; Secure Connection</span>
+        </div>
+      </div>
+
+      <div style="text-align:center">
+        <a href="login.html" class="back-link">← Return to user login</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('adminLoginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('adminLoginBtn');
+      const errMsg = document.getElementById('errorMsg');
+      errMsg.style.display = 'none';
+
+      btn.innerHTML = '<span class="spinner" style="border-color:rgba(255,255,255,0.3);border-top-color:#fff"></span> Verifying…';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('adminEmail').value,
+            password: document.getElementById('adminPassword').value
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.success && data.role === 'admin') {
+          localStorage.setItem('role', 'admin');
+          window.location.href = 'admin.html';
+        } else {
+          errMsg.style.display = 'flex';
+          btn.innerHTML = '🔐 Access Admin Panel';
+          btn.disabled = false;
+        }
+      } catch {
+        errMsg.style.display = 'flex';
+        btn.innerHTML = '🔐 Access Admin Panel';
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

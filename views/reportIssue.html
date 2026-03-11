@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpeakUp City | Report Issue</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .form-card { max-width: 660px; margin: 0 auto; }
+    .step-label {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 22px;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .form-section-title {
+      display: flex;
+      align-items: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .loc-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 18px;
+      background: var(--primary-glow);
+      border: 1.5px solid rgba(27,79,255,0.3);
+      border-radius: var(--radius-sm);
+      color: var(--primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .loc-btn:hover { background: rgba(27,79,255,0.15); }
+    .loc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    #mapPreview {
+      display: none;
+      width: 100%;
+      height: 200px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      margin-top: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    #mapPreview iframe { width: 100%; height: 100%; border: none; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="dashboard.html">
+      <div class="brand-icon">🏙️</div>
+      SpeakUp<span class="brand-dot">City</span>
+    </a>
+    <div class="navbar-nav">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link active" href="reportIssue.html">Report Issue</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <h1>📍 Report a City Issue</h1>
+        <p>Help us keep the city clean, safe and functional</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="container section">
+    <div class="form-card">
+
+      <div id="successMsg" class="alert alert-success" style="display:none; margin-bottom:1.25rem">
+        🎉 Issue reported successfully! <a href="dashboard.html" style="color:inherit;font-weight:700">View on Dashboard →</a>
+      </div>
+      <div id="errorMsg" class="alert alert-error" style="display:none; margin-bottom:1.25rem">
+        ⚠️ Failed to submit report. Please try again.
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <form id="reportForm" enctype="multipart/form-data">
+
+            <!-- STEP 1: DETAILS -->
+            <div style="margin-bottom:2rem">
+              <div class="form-section-title">
+                <span class="step-label">1</span> Issue Details
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="title">Issue Title *</label>
+                <input class="form-control" type="text" id="title" name="title"
+                  placeholder="e.g. Large pothole on MG Road near bus stop" required/>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="description">Description</label>
+                <textarea class="form-control" id="description" name="description"
+                  placeholder="Describe the issue in detail — location, severity, how long it's been there…" rows="4"></textarea>
+              </div>
+            </div>
+
+            <!-- STEP 2: CATEGORY -->
+            <div style="margin-bottom:2rem">
+              <div class="form-section-title">
+                <span class="step-label">2</span> Category
+              </div>
+              <div class="category-grid" id="categoryGrid">
+                <div class="category-chip active" data-value="Road">🛣️ Road</div>
+                <div class="category-chip" data-value="Garbage">🗑️ Garbage</div>
+                <div class="category-chip" data-value="Water">💧 Water</div>
+                <div class="category-chip" data-value="Electricity">⚡ Electricity</div>
+              </div>
+              <input type="hidden" id="categoryInput" name="category" value="Road"/>
+            </div>
+
+            <!-- STEP 3: LOCATION -->
+            <div style="margin-bottom:2rem">
+              <div class="form-section-title">
+                <span class="step-label">3</span> Location
+              </div>
+
+              <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px; flex-wrap:wrap">
+                <button type="button" class="loc-btn" id="getLocBtn" onclick="getLocation()">
+                  📍 Detect My Location
+                </button>
+                <span class="text-sm text-muted" id="locStatus">Location not captured yet</span>
+              </div>
+
+              <!-- Location info box (hidden until detected) -->
+              <div id="locationBox" style="display:none" class="location-box">
+                <div class="location-icon">📍</div>
+                <div class="location-text">
+                  <div class="location-label">Current Location</div>
+                  <div class="location-value" id="locAddress">Detecting address…</div>
+                  <div class="location-coords" id="locCoords"></div>
+                </div>
+              </div>
+
+              <!-- Map preview -->
+              <div id="mapPreview">
+                <iframe id="mapIframe" src="" allowfullscreen loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"></iframe>
+              </div>
+
+              <!-- Hidden fields for lat/lng/address -->
+              <input type="hidden" id="latitude"  name="latitude"/>
+              <input type="hidden" id="longitude" name="longitude"/>
+              <input type="hidden" id="locationAddress" name="locationAddress"/>
+
+              <div style="margin-top:12px">
+                <label class="form-label" for="manualAddress">Or type address manually</label>
+                <input class="form-control" type="text" id="manualAddress" name="manualAddress"
+                  placeholder="e.g. 12 Park Street, Hyderabad, Telangana"/>
+              </div>
+            </div>
+
+            <!-- STEP 4: PHOTO -->
+            <div style="margin-bottom:2rem">
+              <div class="form-section-title">
+                <span class="step-label">4</span> Photo Evidence *
+              </div>
+              <div class="file-drop" id="fileDrop">
+                <input type="file" name="image" id="imageInput" accept="image/*" required
+                  onchange="previewFile(this)"/>
+                <div class="file-drop-icon">📷</div>
+                <div class="file-drop-text">
+                  <strong>Click to upload</strong> or drag &amp; drop<br/>
+                  <span style="font-size:0.75rem;color:var(--text-muted)">JPG, PNG, WEBP · Max 5MB</span>
+                </div>
+              </div>
+              <div id="filePreview" style="display:none; margin-top:10px">
+                <img id="previewImg" style="width:100%; max-height:200px; object-fit:cover; border-radius:var(--radius); border:1.5px solid var(--border)"/>
+                <div style="margin-top:6px; font-size:0.8rem; color:var(--text-muted)" id="fileName"></div>
+              </div>
+            </div>
+
+            <!-- HIDDEN FIELDS -->
+            <input type="hidden" name="reportedBy" value="User"/>
+
+            <!-- SUBMIT -->
+            <button type="submit" class="btn btn-danger btn-full btn-lg" id="submitBtn">
+              🚨 Submit Report
+            </button>
+
+          </form>
+        </div>
+      </div>
+
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:1rem">
+        Reports are reviewed by city authorities within 48 hours
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // ── Category chips ──
+    document.querySelectorAll('.category-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        document.getElementById('categoryInput').value = chip.dataset.value;
+      });
+    });
+
+    // ── File preview ──
+    function previewFile(input) {
+      if (!input.files.length) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('previewImg').src = e.target.result;
+        document.getElementById('fileName').textContent = `📎 ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+        document.getElementById('filePreview').style.display = 'block';
+        document.getElementById('fileDrop').style.borderColor = 'var(--success)';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ── Geolocation ──
+    function getLocation() {
+      const btn = document.getElementById('getLocBtn');
+      const status = document.getElementById('locStatus');
+
+      if (!navigator.geolocation) {
+        status.textContent = '⚠️ Geolocation not supported by your browser';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" style="border-color:rgba(27,79,255,0.3); border-top-color:var(--primary)"></span> Detecting…';
+      status.textContent = 'Fetching your location…';
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+
+          document.getElementById('latitude').value  = lat;
+          document.getElementById('longitude').value = lng;
+          document.getElementById('locCoords').textContent = `${lat}, ${lng}`;
+          status.textContent = '✅ Location detected!';
+
+          // Show location box
+          document.getElementById('locationBox').style.display = 'flex';
+
+          // Reverse geocode via OpenStreetMap Nominatim (free, no key needed)
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`
+            );
+            const geo = await res.json();
+            const addr = geo.display_name || `${lat}, ${lng}`;
+            document.getElementById('locAddress').textContent = addr;
+            document.getElementById('locationAddress').value  = addr;
+            document.getElementById('manualAddress').value    = addr;
+          } catch {
+            document.getElementById('locAddress').textContent = `Lat: ${lat}, Lng: ${lng}`;
+            document.getElementById('locationAddress').value  = `${lat},${lng}`;
+          }
+
+          // Show OpenStreetMap preview
+          const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${+lng-0.005},${+lat-0.005},${+lng+0.005},${+lat+0.005}&layer=mapnik&marker=${lat},${lng}`;
+          document.getElementById('mapIframe').src = mapSrc;
+          document.getElementById('mapPreview').style.display = 'block';
+
+          btn.innerHTML = '📍 Location Captured ✓';
+          btn.style.background = 'rgba(0,196,140,0.1)';
+          btn.style.borderColor = 'rgba(0,196,140,0.4)';
+          btn.style.color = 'var(--success)';
+        },
+        (err) => {
+          status.textContent = '⚠️ Could not get location. Please allow access or type address manually.';
+          btn.innerHTML = '📍 Retry Location';
+          btn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // ── Form submit ──
+    document.getElementById('reportForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = '<span class="spinner"></span> Submitting report…';
+      btn.disabled = true;
+
+      try {
+        const formData = new FormData(document.getElementById('reportForm'));
+        const res = await fetch('/issues/report', { method: 'POST', body: formData });
+        if (res.ok) {
+          document.getElementById('successMsg').style.display = 'flex';
+          document.getElementById('reportForm').reset();
+          document.getElementById('filePreview').style.display = 'none';
+          document.getElementById('mapPreview').style.display = 'none';
+          document.getElementById('locationBox').style.display = 'none';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          document.getElementById('errorMsg').style.display = 'flex';
+        }
+      } catch {
+        document.getElementById('errorMsg').style.display = 'flex';
+      }
+
+      btn.innerHTML = '🚨 Submit Report';
+      btn.disabled = false;
+    };
+  </script>
+</body>
+</html>

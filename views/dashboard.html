@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpeakUp City | Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .issue-row td:first-child { font-weight: 500; }
+    .filter-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .filter-chip {
+      padding: 5px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text-soft);
+      transition: var(--transition);
+    }
+    .filter-chip:hover, .filter-chip.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-glow);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="dashboard.html">
+      <div class="brand-icon">🏙️</div>
+      SpeakUp<span class="brand-dot">City</span>
+    </a>
+    <div class="navbar-nav">
+      <a class="nav-link active" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="reportIssue.html">Report Issue</a>
+      
+      <a class="btn btn-danger btn-sm" href="reportIssue.html">+ New Report</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <h1>City Issues Dashboard</h1>
+        <p>Track, manage and follow up on community reported issues</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="container section">
+
+    <!-- STATS -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(27,79,255,0.1)">📋</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-label">Total Issues</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(255,179,0,0.1)">⏳</div>
+        <div class="stat-value" id="statPending" style="color:var(--warning)">—</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(27,79,255,0.1)">🔧</div>
+        <div class="stat-value" id="statProgress" style="color:var(--primary)">—</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(0,196,140,0.1)">✅</div>
+        <div class="stat-value" id="statResolved" style="color:var(--success)">—</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="section-head">
+          <span class="section-title">Reported Issues</span>
+          <div class="filter-bar">
+            <span class="filter-chip active" data-filter="all">All</span>
+            <span class="filter-chip" data-filter="Pending">Pending</span>
+            <span class="filter-chip" data-filter="In Progress">In Progress</span>
+            <span class="filter-chip" data-filter="Resolved">Resolved</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Issue Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Reported By</th>
+            </tr>
+          </thead>
+          <tbody id="issueTable">
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-state-icon">⏳</div>
+                  <h3>Loading issues…</h3>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer">
+        <span class="text-sm text-muted" id="issueCount">Loading…</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const catClass = { Road:'road', Garbage:'garbage', Water:'water', Electricity:'electricity' };
+    const statusClass = { Pending:'pending', 'In Progress':'progress', Resolved:'resolved' };
+    const statusDot = { Pending:'dot-pending', 'In Progress':'dot-progress', Resolved:'dot-resolved' };
+    let allIssues = [];
+    let activeFilter = 'all';
+
+    function renderTable(data) {
+      const tbody = document.getElementById('issueTable');
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">🎉</div><h3>No issues found</h3></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map((issue, i) => {
+        const cat = catClass[issue.category] || 'road';
+        const st = statusClass[issue.status] || 'pending';
+        const dot = statusDot[issue.status] || 'dot-pending';
+        return `
+          <tr class="issue-row">
+            <td><span class="text-muted">${i+1}</span></td>
+            <td>${issue.title || '—'}</td>
+            <td><span class="badge badge-${cat}">${issue.category || '—'}</span></td>
+            <td>
+              <span class="badge badge-${st}">
+                <span class="status-dot ${dot}"></span>
+                ${issue.status || 'Pending'}
+              </span>
+            </td>
+            <td class="text-soft">${issue.reportedBy || 'Anonymous'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function applyFilter() {
+      const filtered = activeFilter === 'all'
+        ? allIssues
+        : allIssues.filter(i => i.status === activeFilter);
+      renderTable(filtered);
+      document.getElementById('issueCount').textContent =
+        `Showing ${filtered.length} of ${allIssues.length} issues`;
+    }
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        applyFilter();
+      });
+    });
+
+    fetch('/issues')
+      .then(r => r.json())
+      .then(data => {
+        allIssues = data;
+        const pending   = data.filter(i => i.status === 'Pending').length;
+        const progress  = data.filter(i => i.status === 'In Progress').length;
+        const resolved  = data.filter(i => i.status === 'Resolved').length;
+        document.getElementById('statTotal').textContent   = data.length;
+        document.getElementById('statPending').textContent = pending;
+        document.getElementById('statProgress').textContent= progress;
+        document.getElementById('statResolved').textContent= resolved;
+        applyFilter();
+      })
+      .catch(() => {
+        document.getElementById('issueTable').innerHTML =
+          `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">⚠️</div><h3>Could not load issues</h3></div></td></tr>`;
+        document.getElementById('issueCount').textContent = 'Failed to load';
+      });
+  </script>
+</body>
+</html>

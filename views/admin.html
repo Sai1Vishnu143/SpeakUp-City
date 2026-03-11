@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpeakUp City | Admin Panel</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .admin-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,87,51,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(255,87,51,0.2);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .status-select {
+      padding: 5px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .status-select:focus { border-color: var(--primary); outline: none; }
+    .update-btn {
+      padding: 5px 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .update-btn:hover { background: var(--primary-dark); }
+    .update-btn.saved { background: var(--success); }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="dashboard.html">
+      <div class="brand-icon">🏙️</div>
+      SpeakUp<span class="brand-dot">City</span>
+    </a>
+    <div class="navbar-nav">
+      
+      <a class="nav-link active" href="admin.html">Admin</a>
+      <span class="admin-badge">🛡️ Admin Mode</span>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header" style="background: linear-gradient(135deg, #1a0a3c, #3a0a1c);">
+    <div class="container">
+      <div class="page-header-content">
+        <h1>🛡️ Admin Control Panel</h1>
+        <p>Review, update and manage all city issue reports</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="container section">
+
+    <!-- STATS -->
+    <div class="stats-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card" style="border-top: 3px solid var(--primary)">
+        <div class="stat-icon" style="background:rgba(27,79,255,0.1)">📋</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-label">Total Reports</div>
+      </div>
+      <div class="stat-card" style="border-top: 3px solid var(--warning)">
+        <div class="stat-icon" style="background:rgba(255,179,0,0.1)">⏳</div>
+        <div class="stat-value" id="statPending" style="color:var(--warning)">—</div>
+        <div class="stat-label">Needs Action</div>
+      </div>
+      <div class="stat-card" style="border-top: 3px solid var(--primary)">
+        <div class="stat-icon" style="background:rgba(27,79,255,0.1)">🔧</div>
+        <div class="stat-value" id="statProgress" style="color:var(--primary)">—</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-card" style="border-top: 3px solid var(--success)">
+        <div class="stat-icon" style="background:rgba(0,196,140,0.1)">✅</div>
+        <div class="stat-value" id="statResolved" style="color:var(--success)">—</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="flex-between">
+          <span class="section-title">All Issue Reports</span>
+          <span class="text-sm text-muted">Update status per row and save</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Issue</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Reporter</th>
+              <th>Current Status</th>
+              <th>Update</th>
+              <th>Save</th>
+            </tr>
+          </thead>
+          <tbody id="adminTable">
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-state-icon">⏳</div>
+                  <h3>Loading…</h3>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer">
+        <span class="text-sm text-muted" id="adminCount">Loading issues…</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const catClass = { Road:'road', Garbage:'garbage', Water:'water', Electricity:'electricity' };
+    const statusClass = { Pending:'pending', 'In Progress':'progress', Resolved:'resolved' };
+
+    fetch('/issues')
+      .then(r => r.json())
+      .then(data => {
+        const pending  = data.filter(i => i.status === 'Pending').length;
+        const progress = data.filter(i => i.status === 'In Progress').length;
+        const resolved = data.filter(i => i.status === 'Resolved').length;
+        document.getElementById('statTotal').textContent    = data.length;
+        document.getElementById('statPending').textContent  = pending;
+        document.getElementById('statProgress').textContent = progress;
+        document.getElementById('statResolved').textContent = resolved;
+
+        const tbody = document.getElementById('adminTable');
+        if (!data.length) {
+          tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">🎉</div><h3>No issues to manage</h3></div></td></tr>`;
+          document.getElementById('adminCount').textContent = '0 issues';
+          return;
+        }
+
+        tbody.innerHTML = data.map((issue, i) => {
+          const cat = catClass[issue.category] || 'road';
+          const st  = statusClass[issue.status] || 'pending';
+          const loc = issue.locationAddress
+            ? `<span title="${issue.locationAddress}" style="font-size:0.78rem; color:var(--text-soft)">📍 ${issue.locationAddress.substring(0,30)}…</span>`
+            : `<span class="text-muted" style="font-size:0.78rem">—</span>`;
+          return `
+            <tr>
+              <td><span class="text-muted">${i+1}</span></td>
+              <td style="font-weight:500; max-width:180px">${issue.title || '—'}</td>
+              <td><span class="badge badge-${cat}">${issue.category || '—'}</span></td>
+              <td>${loc}</td>
+              <td class="text-soft">${issue.reportedBy || 'Anonymous'}</td>
+              <td><span class="badge badge-${st}">${issue.status || 'Pending'}</span></td>
+              <td>
+                <select class="status-select" id="sel-${issue._id}">
+                  <option value="Pending"      ${issue.status==='Pending'      ?'selected':''}>⏳ Pending</option>
+                  <option value="In Progress"  ${issue.status==='In Progress'  ?'selected':''}>🔧 In Progress</option>
+                  <option value="Resolved"     ${issue.status==='Resolved'     ?'selected':''}>✅ Resolved</option>
+                </select>
+              </td>
+              <td>
+                <button class="update-btn" id="btn-${issue._id}"
+                  onclick="updateStatus('${issue._id}')">Save</button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        document.getElementById('adminCount').textContent =
+          `${data.length} total issue${data.length !== 1 ? 's' : ''}`;
+      })
+      .catch(() => {
+        document.getElementById('adminTable').innerHTML =
+          `<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">⚠️</div><h3>Failed to load</h3></div></td></tr>`;
+      });
+
+    async function updateStatus(id) {
+      const sel = document.getElementById(`sel-${id}`);
+      const btn = document.getElementById(`btn-${id}`);
+      const status = sel.value;
+
+      btn.textContent = '…';
+      btn.disabled = true;
+
+      try {
+        await fetch(`/issues/update/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        btn.textContent = '✓ Saved';
+        btn.classList.add('saved');
+        setTimeout(() => {
+          btn.textContent = 'Save';
+          btn.classList.remove('saved');
+          btn.disabled = false;
+        }, 2000);
+      } catch {
+        btn.textContent = 'Error';
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
